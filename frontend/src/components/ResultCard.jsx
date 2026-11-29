@@ -1,17 +1,18 @@
 import { formatDate, formatDuration, formatKeyWithFit } from "../format";
 import AudioSection from "./AudioSection";
 import ExportButtons from "./ExportButtons";
+import FeatureHelp from "./FeatureHelp";
 
 function ResultCard({ result }) {
   const rows = [
     ["Czas trwania", formatDuration(result.durationSeconds)],
-    ["Częstotliwość próbkowania", `${result.sampleRate} Hz`],
-    ["Tempo", `${result.tempoBpm} BPM`],
-    ["Tonacja", formatKeyWithFit(result.key, result.keyMode, result.keyConfidence)],
-    ["Głośność (średnia, RMS)", `${result.loudnessDb} dB`],
-    ["Centroid spektralny", `${result.spectralCentroidHz} Hz`],
-    ["Rolloff spektralny", `${result.spectralRolloffHz} Hz`],
-    ["Zero-crossing rate", result.zeroCrossingRate],
+    ["Częstotliwość próbkowania", `${result.sampleRate} Hz`, "sampleRate"],
+    ["Tempo", `${result.tempoBpm} BPM`, "tempo"],
+    ["Tonacja", formatKeyWithFit(result.key, result.keyMode, result.keyConfidence), "key"],
+    ["Głośność (średnia, RMS)", `${result.loudnessDb} dB`, "loudness"],
+    ["Centroid spektralny", `${result.spectralCentroidHz} Hz`, "centroid"],
+    ["Rolloff spektralny", `${result.spectralRolloffHz} Hz`, "rolloff"],
+    ["Zero-crossing rate", result.zeroCrossingRate, "zcr"],
     ["Czas analizy", `${result.processingTimeSeconds} s`],
   ];
 
@@ -40,15 +41,21 @@ function ResultCard({ result }) {
 
       <table className="results-table">
         <tbody>
-          {rows.map(([label, value]) => (
+          {rows.map(([label, value, help]) => (
             <tr key={label}>
-              <th>{label}</th>
+              <th>
+                {label}
+                {help && <FeatureHelp id={help} />}
+              </th>
               <td>{value}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <h3>Współczynniki MFCC (średnie)</h3>
+      <h3>
+        Współczynniki MFCC (średnie)
+        <FeatureHelp id="mfcc" />
+      </h3>
       <p className="mfcc">{result.mfccMean.join(", ")}</p>
     </section>
   );

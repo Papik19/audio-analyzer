@@ -1,4 +1,5 @@
 import { formatDate, formatDuration, formatKey, formatPercent, formatSigned } from "../format";
+import FeatureHelp from "./FeatureHelp";
 import "./ComparisonCard.css";
 
 const METRICS = [
@@ -12,6 +13,7 @@ const METRICS = [
   },
   {
     label: "Częstotliwość próbkowania",
+    help: "sampleRate",
     value: (r) => r.sampleRate,
     display: (v) => `${v} Hz`,
     unit: "Hz",
@@ -20,6 +22,7 @@ const METRICS = [
   },
   {
     label: "Tempo",
+    help: "tempo",
     value: (r) => r.tempoBpm,
     display: (v) => `${v} BPM`,
     unit: "BPM",
@@ -28,12 +31,14 @@ const METRICS = [
   },
   {
     label: "Tonacja",
+    help: "key",
     value: (r) => formatKey(r.key, r.keyMode),
     display: (v) => v,
     text: true,
   },
   {
     label: "Głośność (średnia, RMS)",
+    help: "loudness",
     value: (r) => r.loudnessDb,
     display: (v) => `${v} dB`,
     unit: "dB",
@@ -42,6 +47,7 @@ const METRICS = [
   },
   {
     label: "Centroid spektralny",
+    help: "centroid",
     value: (r) => r.spectralCentroidHz,
     display: (v) => `${v} Hz`,
     unit: "Hz",
@@ -50,6 +56,7 @@ const METRICS = [
   },
   {
     label: "Rolloff spektralny",
+    help: "rolloff",
     value: (r) => r.spectralRolloffHz,
     display: (v) => `${v} Hz`,
     unit: "Hz",
@@ -58,6 +65,7 @@ const METRICS = [
   },
   {
     label: "Zero-crossing rate",
+    help: "zcr",
     value: (r) => r.zeroCrossingRate,
     display: (v) => String(v),
     unit: "",
@@ -114,7 +122,10 @@ function ComparisonCard({ first, second, onClose }) {
                 const missing = a === "–" || b === "–";
                 return (
                   <tr key={metric.label}>
-                    <th scope="row">{metric.label}</th>
+                    <th scope="row">
+                      {metric.label}
+                      {metric.help && <FeatureHelp id={metric.help} />}
+                    </th>
                     <td>{metric.display(a)}</td>
                     <td>{metric.display(b)}</td>
                     <td colSpan={2}>{missing ? "–" : a === b ? "Taka sama" : "Inna"}</td>
@@ -126,7 +137,10 @@ function ComparisonCard({ first, second, onClose }) {
 
               return (
                 <tr key={metric.label}>
-                  <th scope="row">{metric.label}</th>
+                  <th scope="row">
+                    {metric.label}
+                    {metric.help && <FeatureHelp id={metric.help} />}
+                  </th>
                   <td>{metric.display(a)}</td>
                   <td>{metric.display(b)}</td>
                   <td>{`${formatSigned(b - a, metric.digits)}${unit}`}</td>

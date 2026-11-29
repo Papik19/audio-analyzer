@@ -145,3 +145,5 @@ C:\Users\jmju\audio-analyzer\backend\obj\Debug\net9.0\ref\Backend.dll
 C:\Users\jmju\audio-analyzer\backend\obj\Debug\net9.0\Backend.sourcelink.json
 C:\Users\jmju\audio-analyzer\backend\bin\Debug\net9.0\Uploads\5d79be1ac2fe43ce929e6a833e016485-timeline.json
 C:\Users\jmju\audio-analyzer\backend\bin\Debug\net9.0\Uploads\a824da49e1b74162ac1318cb62117f64-timeline.json
+C:\Users\jmju\audio-analyzer\backend\bin\Debug\net9.0\Uploads\732935fc7d8b4039adac9566d11862df-timeline.json
+C:\Users\jmju\audio-analyzer\backend\bin\Debug\net9.0\Uploads\7f0c4418e4984286b7cb3e0eb26e9300-timeline.json
