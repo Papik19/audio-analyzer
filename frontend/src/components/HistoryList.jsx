@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { formatDate } from "../format";
+import { formatDate, formatKey } from "../format";
 import ExportButtons from "./ExportButtons";
 import "./HistoryList.css";
 
@@ -122,6 +122,7 @@ function HistoryList({ items, selectedId, compareIds, onSelect, onDelete, onTogg
                   <strong>{item.fileName}</strong>
                   <span className="muted">
                     {formatDate(item.createdAt)} · {item.tempoBpm} BPM
+                    {item.key ? ` · ${formatKey(item.key, item.keyMode)}` : ""}
                   </span>
                 </div>
                 <div className="history-actions">

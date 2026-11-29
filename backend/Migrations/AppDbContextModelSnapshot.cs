@@ -33,6 +33,15 @@ namespace Backend.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Key")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("KeyConfidence")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("KeyMode")
+                        .HasColumnType("TEXT");
+
                     b.Property<double>("LoudnessDb")
                         .HasColumnType("REAL");
 

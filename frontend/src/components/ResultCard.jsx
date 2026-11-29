@@ -1,4 +1,4 @@
-import { formatDate, formatDuration } from "../format";
+import { formatDate, formatDuration, formatKeyWithFit } from "../format";
 import AudioSection from "./AudioSection";
 import ExportButtons from "./ExportButtons";
 
@@ -7,6 +7,7 @@ function ResultCard({ result }) {
     ["Czas trwania", formatDuration(result.durationSeconds)],
     ["Częstotliwość próbkowania", `${result.sampleRate} Hz`],
     ["Tempo", `${result.tempoBpm} BPM`],
+    ["Tonacja", formatKeyWithFit(result.key, result.keyMode, result.keyConfidence)],
     ["Głośność (średnia, RMS)", `${result.loudnessDb} dB`],
     ["Centroid spektralny", `${result.spectralCentroidHz} Hz`],
     ["Rolloff spektralny", `${result.spectralRolloffHz} Hz`],

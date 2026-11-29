@@ -11,6 +11,9 @@ public class AnalysisResult
     public double DurationSeconds { get; set; }
     public int SampleRate { get; set; }
     public double TempoBpm { get; set; }
+    public string? Key { get; set; }
+    public string? KeyMode { get; set; }
+    public double? KeyConfidence { get; set; }
     public double RmsMean { get; set; }
     public double LoudnessDb { get; set; }
     public double SpectralCentroidHz { get; set; }

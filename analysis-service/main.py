@@ -17,6 +17,17 @@ SAMPLE_RATE = 22050
 SPECTROGRAM_KINDS = {"mel", "linear"}
 TIMELINE_MAX_POINTS = 600
 
+# Nazwy dźwięków w kolejności chromatycznej, zaczynając od C.
+PITCH_CLASSES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+# Profile tonacji Krumhansla-Kesslera (intensywność dźwięków skali względem toniki).
+MAJOR_PROFILE = np.array(
+    [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88]
+)
+MINOR_PROFILE = np.array(
+    [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17]
+)
+
 
 def load_audio(file: UploadFile):
     extension = os.path.splitext(file.filename or "")[1].lower()
@@ -54,6 +65,40 @@ def downsample(values, max_points):
     return np.array([chunk.mean() for chunk in chunks])
 
 
+def detect_key(y, sr):
+    """Wyznacza tonację metodą Krumhansla-Schmuckler.
+
+    Uśredniony w czasie chromagram (energia 12 klas wysokości dźwięku) jest
+    porównywany ze wszystkimi 24 profilami tonacji (12 durowych i 12 molowych).
+    Wygrywa tonacja o największym współczynniku korelacji Pearsona.
+
+    Zwraca (tonika, tryb, korelacja) albo (None, None, 0.0), gdy nagranie
+    nie zawiera dźwięków o określonej wysokości (np. cisza).
+    """
+    if np.max(np.abs(y)) < 1e-4:
+        return None, None, 0.0
+
+    chroma = librosa.feature.chroma_cqt(y=y, sr=sr, hop_length=2048)
+    chroma_mean = np.mean(chroma, axis=1)
+
+    if np.std(chroma_mean) < 1e-6:
+        return None, None, 0.0
+
+    best_corr = -2.0
+    best_tonic = 0
+    best_mode = "major"
+
+    for mode, profile in (("major", MAJOR_PROFILE), ("minor", MINOR_PROFILE)):
+        for shift in range(12):
+            corr = float(np.corrcoef(chroma_mean, np.roll(profile, shift))[0, 1])
+            if corr > best_corr:
+                best_corr = corr
+                best_tonic = shift
+                best_mode = mode
+
+    return PITCH_CLASSES[best_tonic], best_mode, max(0.0, best_corr)
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -71,6 +116,7 @@ def analyze(file: UploadFile = File(...)):
     rolloff = librosa.feature.spectral_rolloff(y=y, sr=sr)[0]
     zcr = librosa.feature.zero_crossing_rate(y)[0]
     mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=13)
+    key, key_mode, key_confidence = detect_key(y, sr)
 
     rms_mean = float(np.mean(rms))
     loudness_db = 20 * np.log10(rms_mean + 1e-10)
@@ -80,6 +126,9 @@ def analyze(file: UploadFile = File(...)):
         "duration_seconds": round(float(duration), 2),
         "sample_rate": int(sr),
         "tempo_bpm": round(float(np.atleast_1d(tempo)[0]), 1),
+        "key": key,
+        "key_mode": key_mode,
+        "key_confidence": round(key_confidence, 3),
         "rms_mean": round(rms_mean, 4),
         "loudness_db": round(float(loudness_db), 2),
         "spectral_centroid_hz": round(float(np.mean(centroid)), 1),

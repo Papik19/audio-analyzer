@@ -1,4 +1,4 @@
-import { formatDate, formatDuration, formatPercent, formatSigned } from "../format";
+import { formatDate, formatDuration, formatKey, formatPercent, formatSigned } from "../format";
 import "./ComparisonCard.css";
 
 const METRICS = [
@@ -25,6 +25,12 @@ const METRICS = [
     unit: "BPM",
     digits: 1,
     percent: true,
+  },
+  {
+    label: "Tonacja",
+    value: (r) => formatKey(r.key, r.keyMode),
+    display: (v) => v,
+    text: true,
   },
   {
     label: "Głośność (średnia, RMS)",
@@ -103,6 +109,19 @@ function ComparisonCard({ first, second, onClose }) {
             {METRICS.map((metric) => {
               const a = metric.value(first);
               const b = metric.value(second);
+
+              if (metric.text) {
+                const missing = a === "–" || b === "–";
+                return (
+                  <tr key={metric.label}>
+                    <th scope="row">{metric.label}</th>
+                    <td>{metric.display(a)}</td>
+                    <td>{metric.display(b)}</td>
+                    <td colSpan={2}>{missing ? "–" : a === b ? "Taka sama" : "Inna"}</td>
+                  </tr>
+                );
+              }
+
               const unit = metric.unit ? ` ${metric.unit}` : "";
 
               return (

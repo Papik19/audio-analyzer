@@ -1,10 +1,11 @@
 import io
 
 import numpy as np
+import pytest
 import soundfile as sf
 from fastapi.testclient import TestClient
 
-from main import SAMPLE_RATE, app
+from main import PITCH_CLASSES, SAMPLE_RATE, app, detect_key
 
 client = TestClient(app)
 
@@ -34,6 +35,40 @@ def click_track(bpm=120, duration=30.0):
         position += interval
 
     return signal
+
+
+def note_frequency(semitone_from_c0):
+    # C0 ma ok. 16,35 Hz; 12 półtonów to podwojenie częstotliwości.
+    return 16.3516 * 2 ** (semitone_from_c0 / 12)
+
+
+def tone(frequency, duration, amplitude=0.2):
+    # Dźwięk z trzema harmonicznymi, bliższy brzmieniu instrumentu niż czysty sinus.
+    t = np.arange(int(duration * SAMPLE_RATE)) / SAMPLE_RATE
+    signal = np.zeros_like(t)
+    for harmonic, weight in ((1, 1.0), (2, 0.5), (3, 0.25)):
+        signal += weight * np.sin(2 * np.pi * frequency * harmonic * t)
+    envelope = np.minimum(1, np.minimum(t / 0.02, (duration - t) / 0.05))
+    return amplitude * signal * envelope
+
+
+def chord(root, offsets, duration=2.0):
+    # root: numer półtonu od C0 (36 to C3).
+    return sum(tone(note_frequency(root + offset), duration) for offset in offsets)
+
+
+def progression(tonic, mode):
+    """Progresja I-IV-V-I (dur) lub i-iv-V-i (moll) zaczynająca się od toniki."""
+    third = 4 if mode == "major" else 3
+    minor_or_major = [0, third, 7]
+    dominant = [0, 4, 7]  # dominanta w obu trybach jest akordem durowym
+    base = 36 + tonic
+    return np.concatenate([
+        chord(base, minor_or_major),
+        chord(base + 5, minor_or_major),
+        chord(base + 7, dominant),
+        chord(base, minor_or_major),
+    ])
 
 
 def analyze(signal, filename="test.wav"):
@@ -115,3 +150,29 @@ def test_spectrogram_rejects_invalid_kind():
         files={"file": ("test.wav", wav_bytes(sine_wave(duration=2.0)), "audio/wav")},
     )
     assert response.status_code == 400
+
+
+@pytest.mark.parametrize("mode", ["major", "minor"])
+@pytest.mark.parametrize("tonic", range(12), ids=PITCH_CLASSES)
+def test_detect_key_for_all_24_keys(tonic, mode):
+    key, key_mode, confidence = detect_key(progression(tonic, mode), SAMPLE_RATE)
+
+    assert key == PITCH_CLASSES[tonic]
+    assert key_mode == mode
+    assert 0.5 < confidence <= 1.0
+
+
+def test_analyze_returns_key_fields():
+    data = analyze(progression(tonic=0, mode="major")).json()
+
+    assert data["key"] == "C"
+    assert data["key_mode"] == "major"
+    assert 0.5 < data["key_confidence"] <= 1.0
+
+
+def test_detect_key_returns_none_for_silence():
+    key, key_mode, confidence = detect_key(np.zeros(SAMPLE_RATE * 3), SAMPLE_RATE)
+
+    assert key is None
+    assert key_mode is None
+    assert confidence == 0.0

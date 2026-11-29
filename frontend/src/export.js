@@ -1,4 +1,4 @@
-import { formatDate } from "./format";
+import { formatDate, formatKey } from "./format";
 
 const MFCC_COUNT = 13;
 
@@ -9,6 +9,8 @@ const BASE_COLUMNS = [
   ["Czas trwania [s]", (a) => a.durationSeconds],
   ["Częstotliwość próbkowania [Hz]", (a) => a.sampleRate],
   ["Tempo [BPM]", (a) => a.tempoBpm],
+  ["Tonacja", (a) => (a.key ? formatKey(a.key, a.keyMode) : "")],
+  ["Dopasowanie tonacji", (a) => a.keyConfidence],
   ["Średnie RMS", (a) => a.rmsMean],
   ["Głośność [dB]", (a) => a.loudnessDb],
   ["Centroid spektralny [Hz]", (a) => a.spectralCentroidHz],
@@ -56,6 +58,9 @@ function toExportObject(a) {
     durationSeconds: a.durationSeconds,
     sampleRate: a.sampleRate,
     tempoBpm: a.tempoBpm,
+    key: a.key,
+    keyMode: a.keyMode,
+    keyConfidence: a.keyConfidence,
     rmsMean: a.rmsMean,
     loudnessDb: a.loudnessDb,
     spectralCentroidHz: a.spectralCentroidHz,
